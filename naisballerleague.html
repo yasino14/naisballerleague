@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NAIS Baller League | Premium Edition</title>
+    
+    <!-- Premium Fonts Link Setup -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syncopate:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- GSAP Core CDN Animation Library Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-main: #05070c;
+            --panel-glass: rgba(6, 9, 18, 0.9);
+            --border-glass: rgba(255, 255, 255, 0.06);
+            --text-pure: #ffffff;
+            --text-muted: #8a92a6;
+            
+            /* Core Theme Accent Variables (Swapped dynamically via JS) */
+            --accent-glow: #ff003c; /* Red default master */
+            --accent-glow-rgb: 255, 0, 60;
+            --accent-secondary: #0052ff;
+            --accent-secondary-rgb: 0, 82, 255;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            /* Rich ambient background aura tied directly to chosen master color */
+            background-image: radial-gradient(circle at 50% 30%, rgba(var(--accent-glow-rgb), 0.22) 0%, #03050a 75%, #000000 100%);
+            color: var(--text-pure);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+            transition: background-image 0.5s ease;
+            padding: 120px 20px 40px 20px;
+        }
+
+        /* Ambient Border Framing Overlays matching selected color */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 1px solid rgba(var(--accent-glow-rgb), 0.25);
+            pointer-events: none;
+            z-index: 2000;
+            margin: 12px;
+            transition: border-color 0.5s ease;
+        }
+
+        /* --- TOP RIGHT SETTINGS BAR (COLOR CHANGER) --- */
+        .settings-bar {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            z-index: 1010;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(4, 6, 12, 0.9);
+            border: 1px solid var(--accent-glow);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 8px 14px;
+            border-radius: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 15px rgba(var(--accent-glow-rgb), 0.2);
+            transition: border-color 0.5s ease, box-shadow 0.5s ease;
+        }
+
+        .settings-label {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.6rem;
+            letter-spacing: 1px;
+            color: var(--text-pure);
+            font-weight: 700;
+        }
+
+        .theme-toggle-container {
+            display: flex;
+            background: #0d1017;
+            border-radius: 20px;
+            padding: 2px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            width: 98px;
+            height: 28px;
+        }
+
+        .theme-btn-opt {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.6rem;
+            font-weight: 700;
+            width: 47px;
+            height: 100%;
+            cursor: pointer;
+            z-index: 2;
+            border-radius: 15px;
+            transition: color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-btn-opt.active {
+            color: var(--text-pure);
+        }
+
+        /* Moving Background pill slider */
+        .theme-slider-pill {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 47px;
+            height: calc(100% - 4px);
+            background: var(--accent-glow); 
+            border-radius: 15px;
+            z-index: 1;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.5s ease;
+        }
+
+        /* --- NAVIGATION HAMBURGER SYSTEM --- */
+        .hamburger {
+            position: fixed;
+            top: 30px;
+            left: 25px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 28px;
+            height: 18px;
+            opacity: 0;
+            transform: scale(0.5);
+            z-index: 1010;
+            padding: 2px;
+            box-content: content-box;
+        }
+
+        .hamburger span {
+            display: block;
+            height: 2px;
+            width: 100%;
+            background-color: var(--text-pure);
+            border-radius: 1px;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .hamburger span:nth-child(2) {
+            width: 75%;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: translateY(6px) rotate(45deg);
+            background-color: var(--accent-glow);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+            transform: translateX(-10px);
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: translateY(-6px) rotate(-45deg);
+            width: 100%;
+            background-color: var(--accent-glow);
+        }
+
+        /* --- SLIDE OUT DRAWER MENU (WITH BUILT-IN SCROLLBAR ENGINE) --- */
+        .overlay-panel {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            background: rgba(4, 5, 10, 0.96);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 2px solid var(--accent-glow);
+            transition: left 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.5s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 120px 25px 40px 40px; /* Adjusted right padding slightly to fit the track smoothly */
+            box-shadow: 25px 0 60px rgba(0, 0, 0, 0.8);
+            
+            /* Enable scrolling on the panel directly for small screens or extensive menus */
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .overlay-panel.active {
+            left: 0;
+        }
+
+        /* --- THEME-SYNCHRONIZED WEBKIT SCROLLBAR STYLING FOR THE DRAWER --- */
+        .overlay-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .overlay-panel::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.01);
+            border-radius: 10px;
+            margin-top: 100px; /* Leaves room at top so scrolling looks clean */
+            margin-bottom: 20px;
+        }
+
+        .overlay-panel::-webkit-scrollbar-thumb {
+            background: rgba(var(--accent-glow-rgb), 0.3);
+            border-radius: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .overlay-panel::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-glow);
+        }
+
+        .menu-btn {
+            font-family: 'Syncopate', sans-serif;
+            background-color: transparent;
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 700;
+            padding: 16px 20px;
+            border: 1px solid var(--border-glass);
+            cursor: pointer;
+            letter-spacing: 2px;
+            text-align: left;
+            width: 100%;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            flex-shrink: 0; /* Prevents text buttons from squishing inside scroll space */
+        }
+
+        .menu-btn:hover, .menu-btn:active {
+            color: var(--text-pure);
+            border-color: var(--accent-glow);
+            background: rgba(var(--accent-glow-rgb), 0.08);
+            padding-left: 28px;
+        }
+
+        /* --- DISPLAY WRAPPER LAYOUT GRID --- */
+        .display-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 1150px;
+            margin: 0 auto;
+            z-index: 10;
+        }
+
+        /* --- BRANDING HEADER DISPLAY SYSTEM --- */
+        .brand-text {
+            font-family: 'Syncopate', sans-serif;
+            font-size: clamp(2.5rem, 8vw, 6.5rem);
+            font-weight: 700;
+            letter-spacing: clamp(6px, 2vw, 20px);
+            text-align: center;
+            user-select: none;
+            color: #ffffff;
+            margin-top: 20px;
+            margin-bottom: 40px;
+            text-shadow: 0 0 30px rgba(var(--accent-glow-rgb), 0.65), 
+                         0 0 60px rgba(var(--accent-glow-rgb), 0.2);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.5s ease;
+        }
+
+        .brand-text.compact {
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            letter-spacing: clamp(4px, 1vw, 12px);
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px rgba(var(--accent-glow-rgb), 0.5);
+        }
+
+        .letter {
+            display: inline-block;
+            transform: translateY(120px);
+            opacity: 0;
+        }
+
+        /* --- ROUTED VIEW CONTAINER SYSTEM --- */
+        .site-view-panel {
+            display: none;
+            opacity: 0;
+            width: 100%;
+            transform: translateY(20px);
+            transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .site-view-panel.visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- VIEW: LEAGUES STANDINGS MATRIX --- */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            background: var(--panel-glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-glow);
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 25px rgba(var(--accent-glow-rgb), 0.12);
+            margin-bottom: 25px;
+            transition: border-color 0.5s ease, box-shadow 0.5s ease;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        th, td {
+            padding: 15px 14px;
+            border-bottom: 1px solid rgba(var(--accent-glow-rgb), 0.12);
+            color: #d1d5db;
+        }
+
+        th {
+            background: rgba(var(--accent-glow-rgb), 0.04);
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-pure);
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--accent-glow);
+            transition: border-color 0.5s ease, background-color 0.5s ease;
+        }
+
+        th.primary-col, td.primary-col {
+            font-weight: 700;
+            background: rgba(var(--accent-glow-rgb), 0.07);
+            color: #ffffff;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .team-name-col {
+            text-align: left;
+            font-weight: 600;
+            padding-left: 20px;
+            color: var(--text-pure);
+            position: sticky;
+            left: 0;
+            background: #080b14;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.3);
+        }
+        
+        tr:hover .team-name-col {
+            background: rgba(var(--accent-glow-rgb), 0.08);
+        }
+
+        /* --- STANDINGS EXPLANATORY DICTIONARY --- */
+        .legend-box {
+            background: var(--panel-glass);
+            border: 1px solid var(--accent-glow);
+            padding: 22px;
+            border-radius: 12px;
+            text-align: left;
+            width: 100%;
+            transition: border-color 0.5s ease;
+        }
+
+        .legend-box h3 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+            color: var(--text-pure);
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .legend-item strong {
+            color: var(--accent-glow);
+            margin-right: 4px;
+            transition: color 0.5s ease;
+        }
+
+        /* --- VIEW: CONTACTS & UPDATES OVERLAY DETAILS PANEL --- */
+        .premium-card {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+            width: 100%;
+            max-width: 650px;
+            background: var(--panel-glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--accent-glow);
+            padding: clamp(25px, 5vw, 40px);
+            border-radius: 12px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 25px rgba(var(--accent-glow-rgb), 0.12);
+            margin: 0 auto;
+            transition: border-color 0.5s ease, box-shadow 0.5s ease;
+        }
+
+        .premium-card p {
+            margin-bottom: 20px;
+        }
+
+        .req-list {
+            list-style: none;
+            margin-bottom: 30px;
+            padding-left: 16px;
+            border-left: 3px solid var(--accent-glow);
+            transition: border-color 0.5s ease;
+        }
+
+        .req-list li {
+            margin-bottom: 12px;
+            font-weight: 500;
+            color: var(--text-pure);
+        }
+
+        .account-links {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(var(--accent-glow-rgb), 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transition: border-color 0.5s ease;
+        }
+
+        .account-links a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(var(--accent-glow-rgb), 0.15);
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .account-links a:hover, .account-links a:active {
+            color: #ffffff;
+            background: rgba(var(--accent-glow-rgb), 0.15);
+            border-color: var(--accent-glow);
+            transform: translateX(4px);
+        }
+
+        .updates-accent-p {
+            position: relative;
+            padding-left: 16px;
+            border-left: 3px solid var(--accent-glow);
+            transition: border-color 0.5s ease;
+        }
+
+        /* --- TABLET AND IPAD SPECIFIC ENGINE MEDIA BREAKPOINTS --- */
+        @media (max-width: 1024px) {
+            body {
+                padding-top: 110px;
+            }
+            .brand-text {
+                margin-bottom: 30px;
+            }
+            th, td {
+                padding: 14px 10px;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* --- SMARTPHONE/MOBILE SPECIFIC BREAKPOINTS --- */
+        @media (max-width: 640px) {
+            body {
+                padding-top: 95px;
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+            .settings-bar {
+                top: 18px;
+                right: 15px;
+                padding: 6px 10px;
+                gap: 8px;
+            }
+            .hamburger {
+                top: 24px;
+                left: 15px;
+            }
+            .overlay-panel {
+                max-width: 85%;
+                padding-left: 24px;
+                padding-right: 16px;
+            }
+            .legend-grid {
+                grid-template-columns: 1fr 1fr;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Primary Control Toggle Component -->
+    <div class="hamburger" id="hamburger-btn">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <!-- School Color Customizer Settings Control Bar -->
+    <div class="settings-bar">
+        <span class="settings-label">COLOR</span>
+        <div class="theme-toggle-container">
+            <div class="theme-slider-pill" id="theme-slider"></div>
+            <button class="theme-btn-opt active" id="btn-theme-red">RED</button>
+            <button class="theme-btn-opt" id="btn-theme-blue">BLUE</button>
+        </div>
+    </div>
+
+    <!-- Panel Sidebar Portal Drawer (Scrollbar Equipped) -->
+    <div class="overlay-panel" id="menu-overlay">
+        <button class="menu-btn" id="home-menu-trigger">Home</button>
+        <button class="menu-btn" id="leagues-menu-trigger">Leagues</button>
+        <button class="menu-btn" id="updates-menu-trigger">Updates</button>
+        <button class="menu-btn" id="contact-menu-trigger">Contacts</button>
+    </div>
+
+    <!-- Centered Visual Workspace -->
+    <div class="display-container">
+        
+        <!-- Animated Core Visual Identity Title Header -->
+        <h1 class="brand-text" id="brand-title">
+            <span class="letter">N</span>
+            <span class="letter">A</span>
+            <span class="letter">I</span>
+            <span class="letter">S</span>
+        </h1>
+
+        <!-- DYNAMIC DOM ARCHITECTURE: LEAGUES STANDINGS SHEET -->
+        <div class="site-view-panel" id="site-leagues-content">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Pos</th>
+                            <th style="text-align: left; padding-left: 20px;">Team</th>
+                            <th>P</th>
+                            <th class="primary-col">Pts</th>
+                            <th>W</th>
+                            <th>D</th>
+                            <th>L</th>
+                            <th>GF</th>
+                            <th>GA</th>
+                            <th>AGF</th>
+                            <th>AGA</th>
+                            <th class="primary-col">GD</th>
+                            <th>AGD</th>
+                            <th>TB</th>
+                        </tr>
+                    </thead>
+                    <tbody id="standings-tbody">
+                        <!-- Calculated Team Rows Appended Automatically Here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Parametric Key Variable Meta Data Reference Glossary Box -->
+            <div class="legend-box">
+                <h3>League Rule Variable Keys</h3>
+                <div class="legend-grid">
+                    <div class="legend-item"><strong>P:</strong> Matches Played</div>
+                    <div class="legend-item"><strong>Pts:</strong> Total Points</div>
+                    <div class="legend-item"><strong>W / D / L:</strong> Wins/Draws/Losses</div>
+                    <div class="legend-item"><strong>GF / GA:</strong> Goals For / Against</div>
+                    <div class="legend-item"><strong>AGF / AGA:</strong> Away Goals For / Against</div>
+                    <div class="legend-item"><strong>GD:</strong> Goal Difference</div>
+                    <div class="legend-item"><strong>AGD:</strong> Away Goal Diff</div>
+                    <div class="legend-item"><strong>TB:</strong> Tie Breaker Points</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DYNAMIC DOM ARCHITECTURE: UPDATES PANEL -->
+        <div class="site-view-panel" id="site-updates-content">
+            <div class="premium-card">
+                <p class="updates-accent-p">
+                    We currently have no updates so far, as this is our testing website. When we update our website, we will have more updates.
+                </p>
+            </div>
+        </div>
+
+        <!-- DYNAMIC DOM ARCHITECTURE: SYSTEM HELPDESK OVERLAY -->
+        <div class="site-view-panel" id="site-contact-content">
+            <div class="premium-card">
+                <p>This page is used for contacts. If you have any issues please inform these accounts, but we need to know some things:</p>
+                
+                <ul class="req-list" id="contact-req-list">
+                    <li>Your name</li>
+                    <li>Your position (like teacher, principal or student)</li>
+                    <li>Your problem</li>
+                </ul>
+
+                <div class="account-links" id="contact-links-box">
+                    <a href="https://wa.me/971521381393" target="_blank" rel="noopener noreferrer">
+                        <span>WhatsApp: (+971) 52 138 1393</span> <span>&rarr;</span>
+                    </a>
+                    <a href="https://www.tiktok.com/@naisballerleague" target="_blank" rel="noopener noreferrer">
+                        <span>TikTok @naisballerleague</span> <span>&rarr;</span>
+                    </a>
+                    <a href="mailto:yasino14idk@gmail.com">
+                        <span>Email yasino14idk@gmail.com</span> <span>&rarr;</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CORE FUNCTIONAL CONTROL MODULES -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // --- CORE STATS COMPILING SUBSYSTEM DATASET ---
+            const leagueData = [];
+            for (let i = 1; i <= 16; i++) {
+                leagueData.push({
+                    name: `TBD ${i}`,
+                    w: 0, d: 0, l: 0,
+                    gf: 0, ga: 0,
+                    agf: 0, aga: 0,
+                    tb: 0
+                });
+            }
+
+            function renderTable() {
+                const tbody = document.getElementById('standings-tbody');
+                tbody.innerHTML = "";
+
+                leagueData.forEach((team, index) => {
+                    const p = team.w + team.d + team.l;
+                    const pts = (team.w * 3) + (team.d * 1);
+                    const gd = team.gf - team.ga;
+                    const adg = team.agf - team.aga;
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td style="color: var(--text-muted); font-weight: 600;">${String(index + 1).padStart(2, '0')}</td>
+                        <td class="team-name-col">${team.name}</td>
+                        <td>${p}</td>
+                        <td class="primary-col">${pts}</td>
+                        <td>${team.w}</td>
+                        <td>${team.d}</td>
+                        <td>${team.l}</td>
+                        <td>${team.gf}</td>
+                        <td>${team.ga}</td>
+                        <td>${team.agf}</td>
+                        <td>${team.aga}</td>
+                        <td class="primary-col" style="color: ${gd > 0 ? '#00ff88' : gd < 0 ? '#ff3b3b' : '#fff'}">${gd > 0 ? '+' + gd : gd}</td>
+                        <td style="color: ${adg > 0 ? '#00ff88' : adg < 0 ? '#ff3b3b' : '#fff'}">${adg > 0 ? '+' + adg : adg}</td>
+                        <td>${team.tb}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+            renderTable();
+
+            // --- DEPLOY INITIAL CHOREOGRAPHED ANIMATIONS ---
+            const tl = gsap.timeline();
+
+            tl.to(".letter", {
+                duration: 1.2,
+                y: 0,
+                opacity: 1,
+                stagger: 0.1,
+                ease: "elastic.out(1, 0.6)"
+            });
+
+            tl.to("#hamburger-btn", {
+                duration: 0.4,
+                opacity: 1,
+                scale: 1,
+                ease: "power2.out"
+            }, "-=0.4");
+
+            // --- INTERACTIVE SCHOOL COLOR SETTINGS SWITCHER ---
+            const btnRed = document.getElementById('btn-theme-red');
+            const btnBlue = document.getElementById('btn-theme-blue');
+            const themeSlider = document.getElementById('theme-slider');
+            const rootElement = document.documentElement;
+
+            function setTheme(color) {
+                if (color === 'red') {
+                    btnRed.classList.add('active');
+                    btnBlue.classList.remove('active');
+                    themeSlider.style.transform = 'translateX(0)';
+                    
+                    rootElement.style.setProperty('--accent-glow', '#ff003c');
+                    rootElement.style.setProperty('--accent-glow-rgb', '255, 0, 60');
+                    rootElement.style.setProperty('--accent-secondary', '#0052ff');
+                    rootElement.style.setProperty('--accent-secondary-rgb', '0, 82, 255');
+                    
+                    document.body.style.backgroundImage = "radial-gradient(circle at 50% 30%, rgba(255, 0, 60, 0.22) 0%, #03050a 75%, #000000 100%)";
+                } else {
+                    btnBlue.classList.add('active');
+                    btnRed.classList.remove('active');
+                    themeSlider.style.transform = 'translateX(47px)';
+                    
+                    rootElement.style.setProperty('--accent-glow', '#0052ff');
+                    rootElement.style.setProperty('--accent-glow-rgb', '0, 82, 255');
+                    rootElement.style.setProperty('--accent-secondary', '#ff003c');
+                    rootElement.style.setProperty('--accent-secondary-rgb', '255, 0, 60');
+                    
+                    document.body.style.backgroundImage = "radial-gradient(circle at 50% 30%, rgba(0, 82, 255, 0.22) 0%, #03050a 75%, #000000 100%)";
+                }
+            }
+
+            btnRed.addEventListener('click', () => setTheme('red'));
+            btnBlue.addEventListener('click', () => setTheme('blue'));
+
+            // --- VIEW NAVIGATION DRAWER MANAGEMENT ---
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+            const menuOverlay = document.getElementById('menu-overlay');
+            const brandTitle = document.getElementById('brand-title');
+            
+            const triggers = {
+                home: document.getElementById('home-menu-trigger'),
+                leagues: document.getElementById('leagues-menu-trigger'),
+                updates: document.getElementById('updates-menu-trigger'),
+                contacts: document.getElementById('contact-menu-trigger')
+            };
+
+            const panels = {
+                leagues: document.getElementById('site-leagues-content'),
+                updates: document.getElementById('site-updates-content'),
+                contacts: document.getElementById('site-contact-content')
+            };
+
+            function switchView(activePanelKey) {
+                hamburgerBtn.classList.remove('active');
+                menuOverlay.classList.remove('active');
+
+                Object.values(panels).forEach(p => {
+                    p.classList.remove('visible');
+                    p.style.display = 'none';
+                });
+
+                if (activePanelKey === 'home') {
+                    brandTitle.classList.remove('compact');
+                } else {
+                    brandTitle.classList.add('compact');
+                    const targetPanel = panels[activePanelKey];
+                    setTimeout(() => {
+                        targetPanel.style.display = 'block';
+                        setTimeout(() => targetPanel.classList.add('visible'), 50);
+                    }, 200);
+                }
+            }
+
+            hamburgerBtn.addEventListener('click', () => {
+                hamburgerBtn.classList.toggle('active');
+                menuOverlay.classList.toggle('active');
+            });
+
+            triggers.home.addEventListener('click', () => switchView('home'));
+            triggers.leagues.addEventListener('click', () => switchView('leagues'));
+            triggers.updates.addEventListener('click', () => switchView('updates'));
+            triggers.contacts.addEventListener('click', () => switchView('contacts'));
+        });
+    </script>
+</body>
+</html>
